@@ -1,0 +1,152 @@
+// Vaatii Rest Client lisäosan vs coden lisäosista.
+
+@baseUrl = http://localhost:3000/api
+@patientId = d2773336-f723-11e9-8f0b-362b9e155667
+
+### Get all patients
+
+GET {{baseUrl}}/patients
+
+### Get patient by id
+
+GET {{baseUrl}}/patients/{{patientId}}
+
+### Get all diagnoses
+
+GET {{baseUrl}}/diagnoses
+
+### Add HealthCheck entry
+
+POST {{baseUrl}}/patients/{{patientId}}/entries
+Content-Type: application/json
+
+{
+  "type": "HealthCheck",
+  "description": "Yearly health check",
+  "date": "2026-12-04",
+  "specialist": "MD House",
+  "healthCheckRating": 0
+}
+
+### Add Hospital entry
+
+POST {{baseUrl}}/patients/{{patientId}}/entries
+Content-Type: application/json
+
+{
+  "type": "Hospital",
+  "description": "Treatment of fractured thumb",
+  "date": "2026-12-04",
+  "specialist": "MD House",
+  "diagnosisCodes": ["S62.5"],
+  "discharge": {
+    "date": "2026-12-05",
+    "criteria": "Patient is recovering well"
+  }
+}
+
+### Add OccupationalHealthcare entry
+
+POST {{baseUrl}}/patients/{{patientId}}/entries
+Content-Type: application/json
+
+{
+  "type": "OccupationalHealthcare",
+  "description": "Work-related back pain",
+  "date": "2026-12-04",
+  "specialist": "MD House",
+  "employerName": "NYPD",
+  "diagnosisCodes": ["M51.2"],
+  "sickLeave": {
+    "startDate": "2026-12-04",
+    "endDate": "2026-12-11"
+  }
+}
+
+### Add OccupationalHealthcare entry without sick leave
+
+POST {{baseUrl}}/patients/{{patientId}}/entries
+Content-Type: application/json
+
+{
+  "type": "OccupationalHealthcare",
+  "description": "Routine occupational health check",
+  "date": "2026-12-04",
+  "specialist": "MD House",
+  "employerName": "NYPD"
+}
+
+### Invalid HealthCheckRating (Error 400)
+
+POST {{baseUrl}}/patients/{{patientId}}/entries
+Content-Type: application/json
+
+{
+  "type": "HealthCheck",
+  "description": "Invalid health rating test",
+  "date": "2026-12-04",
+  "specialist": "MD House",
+  "healthCheckRating": 5
+}
+
+### Hospital without discharge (Error 400)
+
+POST {{baseUrl}}/patients/{{patientId}}/entries
+Content-Type: application/json
+
+{
+  "type": "Hospital",
+  "description": "Missing discharge test",
+  "date": "2026-12-04",
+  "specialist": "MD House"
+}
+
+### OccupationalHealthcare without employerName (Error 400)
+
+POST {{baseUrl}}/patients/{{patientId}}/entries
+Content-Type: application/json
+
+{
+  "type": "OccupationalHealthcare",
+  "description": "Missing employer test",
+  "date": "2026-12-04",
+  "specialist": "MD House"
+}
+
+### Invalid entry type (Error 400)
+
+POST {{baseUrl}}/patients/{{patientId}}/entries
+Content-Type: application/json
+
+{
+  "type": "DentalCare",
+  "description": "Unknown entry type test",
+  "date": "2026-12-04",
+  "specialist": "MD House"
+}
+
+### Invalid entry date (Error 400)
+
+POST {{baseUrl}}/patients/{{patientId}}/entries
+Content-Type: application/json
+
+{
+  "type": "HealthCheck",
+  "description": "Invalid date test",
+  "date": "2026-13-45",
+  "specialist": "MD House",
+  "healthCheckRating": 0
+}
+
+### Patient not found (Error 404)
+
+POST {{baseUrl}}/patients/non-existing-id/entries
+Content-Type: application/json
+
+{
+  "type": "HealthCheck",
+  "description": "Patient not found test",
+  "date": "2026-12-04",
+  "specialist": "MD House",
+  "healthCheckRating": 0
+}
